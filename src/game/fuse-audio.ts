@@ -2,6 +2,34 @@ export function createFuseAudio() {
   let ctx: AudioContext | null = null;
   let nextTick = 0;
 
+  const tone = (
+    type: OscillatorType,
+    freq: number,
+    peak: number,
+    attack: number,
+    hold: number,
+    release: number,
+  ) => {
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(peak, now + attack);
+    gain.gain.exponentialRampToValueAtTime(peak * 0.7, now + attack + hold);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + attack + hold + release);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + attack + hold + release + 0.02);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
+  };
+
   return {
     start() {
       if (!ctx) ctx = new AudioContext();
@@ -95,6 +123,37 @@ export function createFuseAudio() {
           clickGain.disconnect();
         };
       }
+    },
+    /** Brass chime when a wick is lit — the room remembers. */
+    light() {
+      if (!ctx) return;
+      void ctx.resume();
+      tone("sine", 392, 0.04, 0.01, 0.06, 0.28);
+      tone("sine", 523.25, 0.028, 0.02, 0.05, 0.32);
+      tone("triangle", 784, 0.012, 0.01, 0.03, 0.18);
+    },
+    /** Soft extinguish when the fuse dies — readable death. */
+    extinguish() {
+      if (!ctx) return;
+      void ctx.resume();
+      const now = ctx.currentTime;
+      const noise = ctx.createOscillator();
+      const gain = ctx.createGain();
+      noise.type = "sawtooth";
+      noise.frequency.setValueAtTime(120, now);
+      noise.frequency.exponentialRampToValueAtTime(40, now + 0.35);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+      noise.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.45);
+      noise.onended = () => {
+        noise.disconnect();
+        gain.disconnect();
+      };
+      tone("sine", 180, 0.02, 0.01, 0.08, 0.35);
     },
     stop() {
       if (!ctx) return;
