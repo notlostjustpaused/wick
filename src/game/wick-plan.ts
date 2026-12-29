@@ -5,8 +5,7 @@ export type WickPiece = {
   note: string;
 };
 
-// Goal: the five-chamber run stands.
-// Purpose: keep the light — seconds kept are time carried through five rooms.
+// Story and purpose live in src/game/story.ts. The run serves that story.
 export const wickPlan: WickPiece[] = [
   {
     id: "goal-stand",
@@ -15,16 +14,16 @@ export const wickPlan: WickPiece[] = [
     note: "The five-chamber run stands: readable deaths, earned lights, pressure felt before it is final.",
   },
   {
+    id: "story-complete",
+    kind: "goal",
+    done: true,
+    note: "Complete story in story.ts. Purpose, ready, win, loss, chamber names all derived from it. Game follows story.",
+  },
+  {
     id: "purpose-keep",
     kind: "goal",
     done: true,
-    note: "Purpose: keep the light. Score is seconds carried through five rooms. Copy and HUD say so.",
-  },
-  {
-    id: "story-objective",
-    kind: "goal",
-    done: true,
-    note: "Story: five sealed rooms, last flame. Objective: light every wick before the fuse dies. Chamber titles during run.",
+    note: "Purpose: keep the light. Score is seconds of warmth carried through five chambers.",
   },
   {
     id: "room-1",
