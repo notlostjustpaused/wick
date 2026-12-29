@@ -5,16 +5,10 @@ import { createFuseAudio } from "@/game/fuse-audio";
 import { hitsObstacle } from "@/game/room-2";
 import { run } from "@/game/run";
 import { todayMod } from "@/game/today";
+import { READY, PURPOSE, winLine, LOSS } from "@/game/story";
 
 type Phase = "ready" | "play" | "lit" | "out";
 const RADIUS = 12;
-
-// Story: the last light is fading in five sealed rooms. You are the flame.
-// Objective: light every wick before the fuse dies. Seconds kept are warmth saved.
-const STORY =
-  "Five sealed rooms. The light is almost gone. You are the last flame.";
-const OBJECTIVE =
-  "Light every wick before the fuse dies. Cold drafts steal time. Embers give it back. Keep what you earn.";
 
 export function WickGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -437,7 +431,7 @@ export function WickGame() {
           place();
         } else {
           const kept = bank;
-          setResult(`The rooms remember. ${kept.toFixed(1)}s kept`);
+          setResult(winLine(kept));
           setBest((b) => {
             const next = b == null ? kept : Math.max(b, kept);
             try {
@@ -454,7 +448,7 @@ export function WickGame() {
           return;
         }
       } else if (fuse <= 0) {
-        setResult("Fuse died before the wick.");
+        setResult(LOSS);
         setPhase("out");
         return;
       }
@@ -489,11 +483,14 @@ export function WickGame() {
             <h1 className="font-display text-5xl text-ink italic">Wick</h1>
             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted">
               {phase === "ready"
-                ? `${STORY} ${OBJECTIVE} Hold to steer, let go and it coasts. ${todayMod().label}`
+                ? `${READY} Hold to steer, let go and it coasts. ${todayMod().label}`
                 : phase === "lit"
-                  ? `You kept the light. ${result}`
+                  ? result
                   : result}
             </p>
+            {phase === "ready" ? (
+              <p className="mt-2 text-xs text-muted">{PURPOSE}</p>
+            ) : null}
             {best != null ? (
               <p className="mt-2 text-xs text-muted tabular-nums">
                 Best {best.toFixed(1)}s kept
