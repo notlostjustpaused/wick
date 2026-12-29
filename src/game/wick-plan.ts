@@ -5,12 +5,20 @@ export type WickPiece = {
   note: string;
 };
 
+// Goal: the five-chamber run stands.
+// Purpose: keep the light — seconds kept are time carried through five rooms.
 export const wickPlan: WickPiece[] = [
   {
     id: "goal-stand",
     kind: "goal",
     done: false,
     note: "The five-chamber run stands: readable deaths, earned lights, pressure felt before it is final.",
+  },
+  {
+    id: "purpose-keep",
+    kind: "goal",
+    done: true,
+    note: "Purpose: keep the light. Score is seconds carried through five rooms. Copy and HUD say so.",
   },
   {
     id: "room-1",
@@ -89,5 +97,17 @@ export const wickPlan: WickPiece[] = [
     kind: "room",
     done: true,
     note: "Last chamber draft sits left of center so one path through the gaps stays warmer.",
+  },
+  {
+    id: "wick-ring",
+    kind: "feel",
+    done: true,
+    note: "Lighting a wick throws a short brass ring so the earn is visible.",
+  },
+  {
+    id: "kept-hud",
+    kind: "feel",
+    done: true,
+    note: "During the run, banked seconds show as kept so the purpose stays in view.",
   },
 ];
