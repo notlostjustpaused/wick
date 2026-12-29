@@ -59,6 +59,8 @@ export function WickGame() {
     let flowLife = 0;
     let flare = 0;
     let ring = 0;
+    let titleFade = 1.4;
+    let deathHold = 0;
     const smoke: { x: number; y: number; life: number; seed: number }[] = [];
     const residuals: { x: number; y: number; age: number }[] = [];
     const sparks: { x: number; y: number; vx: number; vy: number; life: number }[] = [];
@@ -102,12 +104,14 @@ export function WickGame() {
       fuse = fuseCap + carry;
       carry = 0;
       emberLeft = room.ember != null || room.id === "last";
+      titleFade = 1.4;
       if (roomIndex === 0) {
         residuals.length = 0;
         smoke.length = 0;
         sparks.length = 0;
         motes.length = 0;
         bank = 0;
+        deathHold = 0;
       }
       for (let i = 0; i < swarm.length; i++) {
         const turn = (i / swarm.length) * Math.PI * 2;
@@ -170,6 +174,20 @@ export function WickGame() {
       elapsed += dt;
       if (flare > 0) flare = Math.max(0, flare - dt * 3.2);
       if (ring > 0) ring = Math.max(0, ring - dt * 1.8);
+      if (titleFade > 0) titleFade = Math.max(0, titleFade - dt * 0.85);
+
+      // Readable death: hold the dark a beat before the overlay.
+      if (deathHold > 0) {
+        deathHold -= dt;
+        ctx.fillStyle = `rgba(12,13,12,${0.55 + (1 - Math.max(0, deathHold) / 0.55) * 0.35})`;
+        ctx.fillRect(0, 0, width, height);
+        if (deathHold <= 0) {
+          setPhase("out");
+          return;
+        }
+        raf = requestAnimationFrame(frame);
+        return;
+      }
 
       const room = run[roomIndex];
       const blocks = room.obstacles(width, height);
@@ -296,11 +314,20 @@ export function WickGame() {
         ctx.arc(emberPoint.x, emberPoint.y, 5, 0, Math.PI * 2);
         ctx.fill();
       }
+      // Earned lights: soft residual glow so lit wicks stay visible as memory.
       for (const mark of residuals) {
         mark.age = Math.min(1, mark.age + dt * 2.4);
-        ctx.fillStyle = `rgba(196,165,116,${0.45 * mark.age})`;
+        const a = 0.2 + 0.35 * mark.age;
+        const glow = ctx.createRadialGradient(mark.x, mark.y, 1, mark.x, mark.y, 14);
+        glow.addColorStop(0, `rgba(196,165,116,${a})`);
+        glow.addColorStop(1, "rgba(196,165,116,0)");
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(mark.x, mark.y, 2.4, 0, Math.PI * 2);
+        ctx.arc(mark.x, mark.y, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(230,227,216,${0.55 * mark.age})`;
+        ctx.beginPath();
+        ctx.arc(mark.x, mark.y, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
       for (let i = smoke.length - 1; i >= 0; i--) {
@@ -397,19 +424,30 @@ export function WickGame() {
         ctx.arc(bee.x, bee.y, 1.6, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.fillStyle = "#c4a574";
+      // Fuse HUD shifts cold as pressure rises — felt before it is final.
+      {
+        const thin = Math.max(0, Math.min(1, 1 - fuse / Math.max(0.001, fuseCap)));
+        const r = Math.round(196 + (143 - 196) * thin);
+        const g = Math.round(165 + (168 - 165) * thin);
+        const b = Math.round(116 + (138 - 116) * thin);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+      }
       ctx.font = "12px IBM Plex Mono, monospace";
       ctx.textAlign = "left";
       ctx.fillText(`${Math.max(0, fuse).toFixed(1)}s`, 24, 36);
+      ctx.fillStyle = "#8a877c";
       ctx.fillText(`${roomIndex + 1}/5`, 24, 52);
       if (bank > 0) {
-        ctx.fillStyle = "#8a877c";
         ctx.fillText(`kept ${bank.toFixed(1)}s`, 24, 68);
       }
-      ctx.fillStyle = "#6e6b62";
-      ctx.font = "11px IBM Plex Mono, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(room.title, width * 0.5, 36);
+      // Chamber title — bright on enter, settles to quiet.
+      {
+        const ta = titleFade > 0 ? Math.min(1, titleFade / 1.4) : 0;
+        ctx.fillStyle = `rgba(110,107,98,${0.4 + ta * 0.5})`;
+        ctx.font = "11px IBM Plex Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(room.title, width * 0.5, 36);
+      }
 
       if (reached) {
         const leftover = Math.max(0, fuse);
@@ -424,6 +462,11 @@ export function WickGame() {
           });
         ring = 1;
         burstSparks(wick.x, wick.y - 18, 8);
+        try {
+          audio.light();
+        } catch {
+          /* ok */
+        }
         carry = leftover >= fuseCap * 0.5 ? 1 : 0;
         flowLife = 0.4;
         if (roomIndex < run.length - 1) {
@@ -449,7 +492,13 @@ export function WickGame() {
         }
       } else if (fuse <= 0) {
         setResult(LOSS);
-        setPhase("out");
+        try {
+          audio.extinguish();
+        } catch {
+          /* ok */
+        }
+        deathHold = 0.55;
+        raf = requestAnimationFrame(frame);
         return;
       }
       if (flowLife > 0) flowLife -= dt;
