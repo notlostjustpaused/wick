@@ -9,9 +9,12 @@ import { todayMod } from "@/game/today";
 type Phase = "ready" | "play" | "lit" | "out";
 const RADIUS = 12;
 
-// Purpose: keep the light. Score is seconds carried through five rooms.
-const PURPOSE =
-  "Five rooms. Carry the light. Keep what you earn.";
+// Story: the last light is fading in five sealed rooms. You are the flame.
+// Objective: light every wick before the fuse dies. Seconds kept are warmth saved.
+const STORY =
+  "Five sealed rooms. The light is almost gone. You are the last flame.";
+const OBJECTIVE =
+  "Light every wick before the fuse dies. Cold drafts steal time. Embers give it back. Keep what you earn.";
 
 export function WickGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -409,6 +412,10 @@ export function WickGame() {
         ctx.fillStyle = "#8a877c";
         ctx.fillText(`kept ${bank.toFixed(1)}s`, 24, 68);
       }
+      ctx.fillStyle = "#6e6b62";
+      ctx.font = "11px IBM Plex Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(room.title, width * 0.5, 36);
 
       if (reached) {
         const leftover = Math.max(0, fuse);
@@ -430,7 +437,7 @@ export function WickGame() {
           place();
         } else {
           const kept = bank;
-          setResult(`${kept.toFixed(1)}s kept`);
+          setResult(`The rooms remember. ${kept.toFixed(1)}s kept`);
           setBest((b) => {
             const next = b == null ? kept : Math.max(b, kept);
             try {
@@ -482,7 +489,7 @@ export function WickGame() {
             <h1 className="font-display text-5xl text-ink italic">Wick</h1>
             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted">
               {phase === "ready"
-                ? `${PURPOSE} Hold to steer, let go and it coasts. ${todayMod().label}`
+                ? `${STORY} ${OBJECTIVE} Hold to steer, let go and it coasts. ${todayMod().label}`
                 : phase === "lit"
                   ? `You kept the light. ${result}`
                   : result}
