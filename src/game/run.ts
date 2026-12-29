@@ -2,6 +2,8 @@ import type { Rect } from "@/game/room-2";
 
 export type RunRoom = {
   id: string;
+  /** Short chamber name shown during the run */
+  title: string;
   fuse: number;
   spawn: (width: number, height: number) => { x: number; y: number };
   wick: (width: number, height: number) => { x: number; y: number };
@@ -20,6 +22,7 @@ function gapBar(width: number, y: number, gapX: number, gap: number): Rect[] {
 export const run: RunRoom[] = [
   {
     id: "open",
+    title: "The first dark",
     fuse: 18,
     spawn: (width, height) => ({ x: width * 0.22, y: height * 0.74 }),
     wick: (width, height) => ({ x: width * 0.78, y: height * 0.28 }),
@@ -29,6 +32,7 @@ export const run: RunRoom[] = [
   },
   {
     id: "gate",
+    title: "The bar",
     fuse: 15,
     spawn: (width, height) => ({ x: width * 0.2, y: height * 0.78 }),
     wick: (width, height) => ({ x: width * 0.8, y: height * 0.22 }),
@@ -42,6 +46,7 @@ export const run: RunRoom[] = [
   },
   {
     id: "offset",
+    title: "The offset",
     fuse: 14,
     spawn: (width, height) => ({ x: width * 0.22, y: height * 0.8 }),
     wick: (width, height) => ({ x: width * 0.78, y: height * 0.18 }),
@@ -63,6 +68,7 @@ export const run: RunRoom[] = [
   },
   {
     id: "thread",
+    title: "The thread",
     fuse: 12,
     spawn: (width, height) => ({ x: width * 0.24, y: height * 0.76 }),
     wick: (width, height) => ({ x: width * 0.76, y: height * 0.2 }),
@@ -84,6 +90,7 @@ export const run: RunRoom[] = [
   },
   {
     id: "last",
+    title: "The last light",
     fuse: 13,
     spawn: (width, height) => ({ x: width * 0.3, y: height * 0.82 }),
     wick: (width, height) => ({ x: width * 0.26, y: height * 0.16 }),
