@@ -21,6 +21,12 @@ export const wickPlan: WickPiece[] = [
     note: "Purpose: keep the light. Score is seconds carried through five rooms. Copy and HUD say so.",
   },
   {
+    id: "story-objective",
+    kind: "goal",
+    done: true,
+    note: "Story: five sealed rooms, last flame. Objective: light every wick before the fuse dies. Chamber titles during run.",
+  },
+  {
     id: "room-1",
     kind: "room",
     done: true,
