@@ -11,9 +11,11 @@ export const guards = [
   "Every wick can be reached, and none sits inside a wall.",
 ];
 
-// Purpose the colony serves: keep the light through five rooms.
+// Story: five sealed rooms, last flame. Objective: light every wick. Keep the seconds.
 export const purpose =
   "Keep the light. Score is seconds carried through five chambers.";
+export const story =
+  "Five sealed rooms. The light is almost gone. You are the last flame.";
 
 const colony = {
   name: "queen",
