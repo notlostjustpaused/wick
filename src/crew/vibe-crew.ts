@@ -11,22 +11,46 @@ export const guards = [
   "Every wick can be reached, and none sits inside a wall.",
 ];
 
+// Purpose the colony serves: keep the light through five rooms.
+export const purpose =
+  "Keep the light. Score is seconds carried through five chambers.";
+
 const colony = {
   name: "queen",
   children: [
-    { name: "flame", owns: "src/game/flame-draw.ts" },
-    { name: "sound", owns: "src/game/fuse-audio.ts" },
-    { name: "play", owns: "src/components/wick-game.tsx" },
-    { name: "comb", owns: "src/game/run.ts" },
-    { name: "hive", owns: "src/crew/vibe-crew.ts" },
+    {
+      name: "flame",
+      owns: "src/game/flame-draw.ts",
+      brief: "Teardrop brass-and-rust flame.",
+    },
+    {
+      name: "sound",
+      owns: "src/game/fuse-audio.ts",
+      brief: "Fuse tick that tightens as time runs out.",
+    },
+    {
+      name: "play",
+      owns: "src/components/wick-game.tsx",
+      brief: "Play loop, residuals, sparks, motes, kept HUD, purpose copy.",
+    },
+    {
+      name: "comb",
+      owns: "src/game/run.ts",
+      brief: "Five chambers, honest drafts, embers.",
+    },
+    {
+      name: "hive",
+      owns: "src/crew/vibe-crew.ts",
+      brief: "Guards and purpose.",
+    },
   ],
 };
 
 export function field(): Order[] {
-  return colony.children.map((c, i) => ({
+  return colony.children.map((c) => ({
     name: c.name,
     depth: 1,
     owns: c.owns,
-    brief: c.name,
+    brief: c.brief,
   }));
 }
