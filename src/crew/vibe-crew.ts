@@ -11,11 +11,8 @@ export const guards = [
   "Every wick can be reached, and none sits inside a wall.",
 ];
 
-// Story: five sealed rooms, last flame. Objective: light every wick. Keep the seconds.
-export const purpose =
-  "Keep the light. Score is seconds carried through five chambers.";
-export const story =
-  "Five sealed rooms. The light is almost gone. You are the last flame.";
+// Purpose comes from story.ts. The game serves the story.
+export { PURPOSE as purpose, READY as story } from "@/game/story";
 
 const colony = {
   name: "queen",
@@ -33,17 +30,22 @@ const colony = {
     {
       name: "play",
       owns: "src/components/wick-game.tsx",
-      brief: "Play loop, residuals, sparks, motes, kept HUD, purpose copy.",
+      brief: "Play loop. All player copy comes from story.ts.",
     },
     {
       name: "comb",
       owns: "src/game/run.ts",
-      brief: "Five chambers, honest drafts, embers.",
+      brief: "Five chambers named from the story.",
+    },
+    {
+      name: "story",
+      owns: "src/game/story.ts",
+      brief: "Complete story, purpose, win, loss, chamber names.",
     },
     {
       name: "hive",
       owns: "src/crew/vibe-crew.ts",
-      brief: "Guards and purpose.",
+      brief: "Guards. Purpose imported from story.",
     },
   ],
 };
