@@ -14,6 +14,36 @@ export const wickPlan: WickPiece[] = [
     note: "The five-chamber run stands: readable deaths, earned lights, pressure felt before it is final.",
   },
   {
+    id: "death-hold",
+    kind: "feel",
+    done: true,
+    note: "Readable death: extinguish tone + short dark hold before the loss overlay.",
+  },
+  {
+    id: "light-chime",
+    kind: "sound",
+    done: true,
+    note: "Brass chime when a wick is lit so the earn is heard as well as seen.",
+  },
+  {
+    id: "residual-glow",
+    kind: "feel",
+    done: true,
+    note: "Lit wicks leave a soft glow residual so earned lights stay visible as memory.",
+  },
+  {
+    id: "fuse-cold-hud",
+    kind: "feel",
+    done: true,
+    note: "Fuse HUD shifts brass to sage as time runs thin — pressure felt before it is final.",
+  },
+  {
+    id: "title-enter",
+    kind: "feel",
+    done: true,
+    note: "Chamber title brightens on enter, then settles.",
+  },
+  {
     id: "story-complete",
     kind: "goal",
     done: true,
